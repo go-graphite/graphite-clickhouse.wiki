@@ -7,6 +7,7 @@ CREATE TABLE graphite_tag (
     Level UInt32,
     Tag1 String, 
     Path String, 
+    IsLeaf UInt8,
     Tags Array(String),
     Version UInt32
 ) ENGINE = ReplacingMergeTree(Date, (Tag1, Level, Path), 8192, Version);
@@ -18,6 +19,7 @@ CREATE TABLE graphite_tag (
 | Level | Уровень вложенности метрики. Нумерация с единицы |
 | Tag1 | Тег. Каждая метрика присутствует в таблице столько раз, сколько тегов к ней привязано (с каждым из тегов в качестве `Tag1`) |
 | Path | Путь метрики. Если это директория, то путь заканчивается точкой |
+| IsLeaf | 0 - директория, 1 - метрика |
 | Tags | Массив всех тегов |
 | Version | Версия дерева. Поиск происходит только по записям с последней версией. Обычно в качестве значения используется timestamp построения дерева |
 
