@@ -25,7 +25,7 @@ CREATE TABLE graphite_tag (
 
 Заполняется таблица сразу вся целиком встроенной командой `-tags` на основе файла с правилами и таблицы `graphite_tree`
 ```sh
-graphite-clickhouse -tags /var/lib/graphite-clickhouse/tags.conf
+graphite-clickhouse -tags -config /etc/graphite-clickhouse/graphite-clickhouse.conf
 ```
 Файл с правилами в формате toml
 ```toml
