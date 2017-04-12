@@ -23,7 +23,7 @@ CREATE TABLE graphite_tag (
 | Tags | Массив всех тегов |
 | Version | Версия дерева. Поиск происходит только по записям с последней версией. Обычно в качестве значения используется timestamp построения дерева |
 
-Заполняется таблица сразу вся целиком встроенной командой `-tags` на основе файла с правилами и таблицы `graphite_tree`
+Заполняется таблица сразу вся целиком встроенной командой `-tags` на основе файлов с правилами (по-умолчанию `/etc/graphite-clickhouse/tag.d/*.conf`) и таблицы `graphite_tree`
 ```sh
 graphite-clickhouse -tags -config /etc/graphite-clickhouse/graphite-clickhouse.conf
 ```
