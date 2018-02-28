@@ -45,3 +45,16 @@ diff -Naur carbonapi/http_handlers.go carbonapi-render-find/http_handlers.go
  				var err error
  				apiMetrics.FindRequests.Add(1)
 ```
+
+## chunk-interval
+Настройка `data.chunk-interval` в `carbon-clickhouse` одна из важнейших настроек системы. Она отвечает за то как часто данные отправляются в ClickHouse. Если выставить слишком большее значение, то данные будут появляться на графиках с заметной задержкой. А при слишком маленьком будет создаваться излишняя нагрузка на ClickHouse.
+
+Под высокой нагрузкой в часы пик ClickHouse может начать тратить слишком много ресурсов на обработку запросов, перестает успевать мерджить данные на диске, из-за большего количества несмердженных данных начинает еще больше ресурсов тратить на обработку запросов и тд. по кругу. В результате практически перестает принимать новые данные и они начинают копиться на диске. Помогает только ручное увеличение chunk-interval.
+
+Для автоматизации увеличения `chunk-interval` с версии `0.8.0` в `carbon-clickhouse` появилась опция `chunk-auto-interval`:
+```
+# Auto-increase chunk interval if the number of unprocessed files is grown
+# Sample, set chunk interval to 10 if unhandled files count >= 5 and set to 60s if unhandled files count >= 20:
+# chunk-auto-interval = "5:10s,20:60s"
+chunk-auto-interval = ""
+```
