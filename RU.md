@@ -22,3 +22,25 @@ REMOTE_RETRY_DELAY = 0
 FETCH_TIMEOUT = 60
 FIND_TIMEOUT = 10
 ```
+
+## Параметры carbonapi
+С параметрами по-умолчанию carbonapi может разрезать один большой запрос на много маленьких. Это очень плохо работает с ClickHouse. Надо обязательно выставлять параметры:
+```
+sendGlobsAsIs: true
+maxBatchSize: 1000000
+```
+Но даже с этими параметрами carbonapi делает лишний запрос к `/metrics/find/` перед `/render/`. Сейчас можно отключить только патчем (в будущем появится возможность сделать это и через конфиг):
+```
+diff -Naur carbonapi/http_handlers.go carbonapi-render-find/http_handlers.go
+--- carbonapi/http_handlers.go	2018-02-26 11:59:25.996573711 +0300
++++ carbonapi-render-find/http_handlers.go	2018-02-26 21:17:35.676513385 +0300
+@@ -297,7 +297,7 @@
+
+ 			if haveCacheData {
+ 				apiMetrics.FindCacheHits.Add(1)
+-			} else {
++			} else if false {
+ 				apiMetrics.FindCacheMisses.Add(1)
+ 				var err error
+ 				apiMetrics.FindRequests.Add(1)
+```
