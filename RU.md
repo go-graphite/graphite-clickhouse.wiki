@@ -59,6 +59,15 @@ diff -Naur carbonapi/http_handlers.go carbonapi-render-find/http_handlers.go
 chunk-auto-interval = ""
 ```
 
+## Удаление старых партиций
+Пример команды на удаление данных старше `70` дней из таблицы `graphite60` базы `default` при дефолтном партиционировании по месяцам:
+```
+/usr/bin/clickhouse-client -q "SELECT partition FROM system.parts 
+WHERE database = 'default' AND table = 'graphite60' AND active = 1 
+GROUP by partition HAVING max(max_date) < today() - 70;" | xargs -r -l1 -IPARTNAME \
+/usr/bin/clickhouse-client -q "ALTER TABLE default.graphite60 DROP PARTITION 'PARTNAME';"
+```
+
 ## Разные retention-ы в разных таблицах
 Если необходимо читать из графита большое количество метрик за длительные периоды и при этом хочется сложные правила rollup-а, то имеет смысл задуматься над тем чтобы точки с разным прореживанием хранить в разных таблицах.
 Например, есть необходимость хранить данные с правилами прореживания:
