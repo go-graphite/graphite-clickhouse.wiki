@@ -86,6 +86,27 @@ GROUP by partition HAVING max(max_date) < today() - 70;" | xargs -r -l1 -IPARTNA
 /usr/bin/clickhouse-client -q "ALTER TABLE default.graphite60 DROP PARTITION 'PARTNAME';"
 ```
 
+## Удаление старых метрик из поддерева
+Удалить из поддерева PREFIX.* все метрики, которые не получали уже дольше недели
+```
+NSERT INTO graphite_tree
+SELECT
+    Date,
+    Level,
+    Path,
+    1 AS Deleted,
+    toUInt32(now()) AS Version
+FROM graphite_tree
+WHERE Path IN
+(
+    SELECT Path
+    FROM graphite_tree
+    WHERE (Path LIKE 'PREFIX.%')
+    GROUP BY Path
+    HAVING max(Version) < toUInt32(toDateTime(today() - 7))
+);
+```
+
 ## Разные retention-ы в разных таблицах
 Если необходимо читать из графита большое количество метрик за длительные периоды и при этом хочется сложные правила rollup-а, то имеет смысл задуматься над тем чтобы точки с разным прореживанием хранить в разных таблицах.
 Например, есть необходимость хранить данные с правилами прореживания:
@@ -98,3 +119,4 @@ GROUP by partition HAVING max(max_date) < today() - 70;" | xargs -r -l1 -IPARTNA
 6*60*24*14 + 60*24*(60-14) + 24*(365-60) = 194520
 ```
 При этом данные в graphite-clickhouse проредятся до 8760 точек (24*365). При наличии отдельных таблиц на разные ретеншены можно сразу селектить из таблички с почасовыми точками, что в приведенном примере в 20 раз уменьшит потребление памяти и ускорит выполнение запроса.
+@TODO: дописать
