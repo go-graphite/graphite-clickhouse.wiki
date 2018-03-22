@@ -89,7 +89,7 @@ GROUP by partition HAVING max(max_date) < today() - 70;" | xargs -r -l1 -IPARTNA
 ## Удаление старых метрик из поддерева
 Удалить из поддерева PREFIX.* все метрики, которые не получали уже дольше недели
 ```
-NSERT INTO graphite_tree
+INSERT INTO graphite_tree
 SELECT
     Date,
     Level,
@@ -105,6 +105,20 @@ WHERE Path IN
     GROUP BY Path
     HAVING max(Version) < toUInt32(toDateTime(today() - 7))
 );
+```
+
+## Скопировать данные из таблицы series в таблицу series-reverse
+```
+INSERT INTO graphite_series_reverse
+    (Date, Level, Path, Deleted, Version)
+SELECT 
+    Date,
+    Level,
+    arrayStringConcat(arrayMap(x->reverse(x), splitByChar('.', reverse(Path))), '.') as Path,
+    Deleted,
+    Version
+FROM graphite_series
+WHERE Date = '2018-03-21'
 ```
 
 ## Разные retention-ы в разных таблицах
