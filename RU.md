@@ -121,6 +121,19 @@ FROM graphite_series
 WHERE Date = '2018-03-21'
 ```
 
+## Распределение времени выполнения запросов по табличкам
+graphite-clickhouse шлет имя запрашиваемой таблицы в user-agent-е. Это позволяет более удобно анализировать суммарное время запросов к разным табличкам:
+```
+SELECT toStartOfMinute(query_start_time) AS tm,
+       sum(query_duration_ms) AS value,
+       extract(http_user_agent, 'table:([^;)]+)') AS table
+FROM system.query_log
+WHERE event_date = today()
+  AND http_user_agent LIKE 'graphite-clickhouse/%'
+  AND type == 2
+GROUP BY tm, table
+```
+
 ## Разные retention-ы в разных таблицах
 Если необходимо читать из графита большое количество метрик за длительные периоды и при этом хочется сложные правила rollup-а, то имеет смысл задуматься над тем чтобы точки с разным прореживанием хранить в разных таблицах.
 Например, есть необходимость хранить данные с правилами прореживания:
