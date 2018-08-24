@@ -107,6 +107,17 @@ WHERE Path IN
 );
 ```
 
+## Скопировать данные из таблицы point в таблицу points-reverse
+```
+INSERT INTO graphite_reverse
+    (Path, Value, Time, Date, Timestamp)
+SELECT
+    if(Path LIKE '%?%', Path, arrayStringConcat(arrayMap(x->reverse(x), splitByChar('.', reverse(Path))), '.')) as Path,
+    Value, Time, Date, Timestamp
+FROM graphite
+WHERE Date >= '2018-05-01' AND Date <= '2018-05-31';
+```
+
 ## Скопировать данные из таблицы series в таблицу series-reverse
 ```
 INSERT INTO graphite_series_reverse
