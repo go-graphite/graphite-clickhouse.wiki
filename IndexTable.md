@@ -35,13 +35,13 @@ For example, getting the metric `lorem.ipsum.dolor.sit.amet` adds the following 
 | 1970-02-12    | 20005 | lorem.ipsum.dolor.sit.amet | 1557827619 |
 | 1970-02-12    | 30005 | amet.sit.dolor.ipsum.lorem | 1557827619 |
 
-### Migrate from `tree` table
-```
+### Migrate `tree` table
+```sql
 -- direct Path and parents
 INSERT INTO graphite_index (Date, Level, Path, Version) 
 SELECT 
   '1970-02-12',
-  Level,
+  Level+20000,
   Path,
   Version 
 FROM graphite_tree;
@@ -50,10 +50,52 @@ FROM graphite_tree;
 INSERT INTO graphite_index (Date, Level, Path, Version) 
 SELECT 
   '1970-02-12',
-  Level,
+  Level+30000,
   arrayStringConcat(arrayMap(x->reverse(x), splitByChar('.', reverse(Path))), '.'),
   Version 
 FROM graphite_tree
 WHERE NOT Path LIKE '%.';
 ```
 If you have not used `series` table and want to keep this behavior you should set `index-use-daily = false` in graphite-clickhouse config.
+
+### Migrate `series` table
+```sql
+-- direct Path
+INSERT INTO graphite_index (Date, Level, Path, Version) 
+SELECT 
+  Date,
+  Level,
+  Path,
+  Version 
+FROM graphite_series;
+
+-- reverse Path
+INSERT INTO graphite_index (Date, Level, Path, Version) 
+SELECT 
+  Date,
+  Level+10000,
+  arrayStringConcat(arrayMap(x->reverse(x), splitByChar('.', reverse(Path))), '.'),
+  Version 
+FROM graphite_series;
+```
+
+### Migrate `series-reverse` table
+```sql
+-- direct Path
+INSERT INTO graphite_index (Date, Level, Path, Version) 
+SELECT 
+  Date,
+  Level,
+  arrayStringConcat(arrayMap(x->reverse(x), splitByChar('.', reverse(Path))), '.'),
+  Version 
+FROM graphite_series_reverse;
+
+-- reverse Path
+INSERT INTO graphite_index (Date, Level, Path, Version) 
+SELECT 
+  Date,
+  Level+10000,
+  Path,
+  Version 
+FROM graphite_series_reverse;
+```
