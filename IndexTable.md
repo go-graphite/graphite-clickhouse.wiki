@@ -34,3 +34,27 @@ For example, getting the metric `lorem.ipsum.dolor.sit.amet` adds the following 
 | 1970-02-12    | 20004 | lorem.ipsum.dolor.sit.     | 1557827619 |
 | 1970-02-12    | 20005 | lorem.ipsum.dolor.sit.amet | 1557827619 |
 | 1970-02-12    | 30005 | amet.sit.dolor.ipsum.lorem | 1557827619 |
+
+### Migrate from `tree` table
+```
+-- direct Path and parents
+INSERT INTO graphite_index (Date, Level, Path, Version) 
+SELECT 
+  '1970-02-12',
+  Level,
+  Path,
+  Version 
+FROM graphite_tree;
+
+-- reversed Path
+INSERT INTO graphite_index (Date, Level, Path, Version) 
+SELECT 
+  '1970-02-12',
+  Level,
+  arrayStringConcat(arrayMap(x->reverse(x), splitByChar('.', reverse(Path))), '.'),
+  Version 
+FROM graphite_tree
+WHERE NOT Path LIKE '%.'
+;
+```
+If you have not used `series` table and want to keep this behavior you should set `index-use-daily = false` in graphite-clickhouse config.
