@@ -1,6 +1,5 @@
 The `index` type table is used to look up metrics that [match the query](https://graphite.readthedocs.io/en/latest/render_api.html#paths-and-wildcards).
 
-CREATE SQL:
 ```sql
 CREATE TABLE graphite_index (
   Date Date,
