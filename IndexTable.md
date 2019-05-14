@@ -54,7 +54,6 @@ SELECT
   arrayStringConcat(arrayMap(x->reverse(x), splitByChar('.', reverse(Path))), '.'),
   Version 
 FROM graphite_tree
-WHERE NOT Path LIKE '%.'
-;
+WHERE NOT Path LIKE '%.';
 ```
 If you have not used `series` table and want to keep this behavior you should set `index-use-daily = false` in graphite-clickhouse config.
