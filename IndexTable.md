@@ -46,7 +46,7 @@ SELECT
   Version 
 FROM graphite_tree;
 
--- reversed Path
+-- reversed Path without parents
 INSERT INTO graphite_index (Date, Level, Path, Version) 
 SELECT 
   '1970-02-12',
