@@ -42,7 +42,7 @@ archive3: 8760 points
 Completely another principle of data storing.
 
 - Retention scheme looks slightly different:  
-`retention: 0:60,1d:5m,1w:1h:1y:1d`
+`retention: 0:60,1d:5m,1w:1h,1y:1d`
 - Retention and aggregation policies are applied only when point becomes older than X (1d,1w,1y)
 - There is no such thing as `archive`, each point is stored only once
 - No `xFilesFactor` entity: each point will be aggregated
@@ -62,7 +62,7 @@ Problems:
 
 - A big overhead for Path (the heaviest part)
 - Overkill by network traffic, especially when CH cluster is used
-  - The CH node `query-initiator` must collect the whole data (in memory or on the disk), and only then it will pass it further
+  - The CH node `query-initiator` must collect the whole data (in memory or on the disk), and only then the date will be passed further
 
 ### Fetching data: after September 2019 ([#61](https://github.com/lomik/graphite-clickhouse/pull/61), [#62](https://github.com/lomik/graphite-clickhouse/pull/62), [#65](https://github.com/lomik/graphite-clickhouse/pull/61))
 
@@ -92,8 +92,8 @@ SELECT Path,
 FROM data WHERE ... GROUP BY Path
 ```
 
-- This solutions implements `archive` analog on CH site
-- The most of data is aggregated on CH shards and doesn't leave them
+- This solution implements `archive` analog on CH site
+- The most of data is aggregated on CH shards and doesn't leave them, so `query-initiator` consumes much less memory
 - Together with *carbonapi* the `/render?maxDatePoints=x` parameter as well processed on CH side
 
 ## Fetching data: concepts' difference
@@ -101,7 +101,7 @@ FROM data WHERE ... GROUP BY Path
 For small requests, the difference is not so big, but for the heavy one the amount of data was decreased up to 100 times:
 
 ```
-target=${986_metrics}
+target=${986_metrics_60s_precision}
 from=-7d
 maxDataPoints=100
 ```
@@ -112,15 +112,15 @@ maxDataPoints=100
 | groupArray | 986     | 9887027 | 158180388 (150M) | 35.498   |
 | -Resample  | 986     | 98553   | 1421418 (1M)     | 13.181   |
 
-*note*: it's localhost, so no network data transfer overhead
+*note*: it's localhost, so network data transfer overhead is not taken into account.
 
 ### The maxDataPoints processing
 
 The classical pipeline:
 
-- Fetch the data
-- Apply all functions
-- Compare the result with maxDataPoints and adjust them
+- Fetch the data in *graphite-web*/*carbonapi*
+- Apply all functions from `target`
+- Compare the result with `maxDataPoints` URI parameter and adjust them
 
 Current:
 
