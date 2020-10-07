@@ -18,10 +18,10 @@ But even without the mentioned adjustments, `internal-aggregation` improves the 
 ## Compatible ClickHouse versions
 The feature uses ClickHouse aggregation combinators [-OrNull](https://clickhouse.tech/docs/en/sql-reference/aggregate-functions/combinators/#agg-functions-combinator-ornull) and [-Resample](https://clickhouse.tech/docs/en/sql-reference/aggregate-functions/combinators/#agg-functions-combinator-resample). They are pretty old, but `-OrNull` and `-OrDefault` have had a bug until [ClickHouse/ClickHouse#10741](https://github.com/ClickHouse/ClickHouse/pull/10741). This fix is included in the following ClickHouse versions:
 
-- v20.5.2.7-stable and newer
-- v20.4.5.36-stable
-- v20.3.10.75-lts
-- v20.1.13.105-stable
+- Any version >= 20.5.2.7
+- 20.4 >= 20.4.5.36
+- 20.3 >= 20.3.10.75
+- 20.1 >= 20.1.13.105
 
 # Schemes and changes overview
 ## Classic whisper scheme
