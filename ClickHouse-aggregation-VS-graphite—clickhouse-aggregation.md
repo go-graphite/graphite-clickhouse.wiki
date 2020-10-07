@@ -15,6 +15,14 @@ The only known _frontend_ supporting passing `maxDataPoints` from requests is [c
 
 But even without the mentioned adjustments, `internal-aggregation` improves the whole picture by implementing whisper-like archives, see below.
 
+## Compatible ClickHouse versions
+The feature uses ClickHouse aggregation combinators [-OrNull](https://clickhouse.tech/docs/en/sql-reference/aggregate-functions/combinators/#agg-functions-combinator-ornull) and [-Resample](https://clickhouse.tech/docs/en/sql-reference/aggregate-functions/combinators/#agg-functions-combinator-resample). They are pretty old, but `-OrNull` and `-OrDefault` have had a bug until [ClickHouse/ClickHouse#10741](https://github.com/ClickHouse/ClickHouse/pull/10741). This fix is included in the following ClickHouse versions:
+
+- v20.5.2.7-stable and newer
+- v20.4.5.36-stable
+- v20.3.10.75-lts
+- v20.1.13.105-stable
+
 # Schemes and changes overview
 ## Classic whisper scheme
 
