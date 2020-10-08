@@ -11,7 +11,7 @@ internal-aggregation = true
 max-data-points = 4096
 ```
 
-The only known _frontend_ supporting passing `maxDataPoints` from requests is [carbonapi](https://github.com/go-graphite/carbonapi). The used protocol should be `carbonapi_v3_pb`, see [config](https://github.com/go-graphite/carbonapi/blob/main/doc/configuration.md#upstreams)->backendv2->backends->protocol.
+The only known _frontend_ supporting passing `maxDataPoints` from requests is [carbonapi>=0.14](https://github.com/go-graphite/carbonapi/releases/tag/0.14.0). The used protocol should be `carbonapi_v3_pb`, see [config](https://github.com/go-graphite/carbonapi/blob/main/doc/configuration.md#upstreams)->backendv2->backends->protocol.
 
 But even without the mentioned adjustments, `internal-aggregation` improves the whole picture by implementing whisper-like archives, see below.
 
@@ -22,6 +22,14 @@ The feature uses ClickHouse aggregation combinators [-OrNull](https://clickhouse
 - 20.4 >= 20.4.5.36
 - 20.3 >= 20.3.10.75
 - 20.1 >= 20.1.13.105
+
+## Upgrade
+
+- Upgrade the carbonapi to version 0.14.0 or greater
+- Upgrade graphite-clickhouse to version 0.12.0 or greater
+- Set the `backendv2->backends->protocol: carbonapi_v3_pb` in carbonapi *only after graphite-clickhouse is upgraded* 
+- Upgrade ClickHouse
+- Enable `internal-aggregation` in graphite-clickhouse
 
 # Schemes and changes overview
 ## Classic whisper scheme
