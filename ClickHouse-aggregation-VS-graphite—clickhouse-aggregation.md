@@ -31,7 +31,7 @@ The feature uses ClickHouse aggregation combinators [-OrNull](https://clickhouse
 - Upgrade ClickHouse
 - Enable `internal-aggregation` in graphite-clickhouse
 
-# Schemes and changes overview
+# Historical remark: schemes and changes overview
 ## Classic whisper scheme
 
 ```
