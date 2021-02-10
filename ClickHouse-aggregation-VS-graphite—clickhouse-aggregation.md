@@ -45,6 +45,10 @@ archive2: 2016 points
 archive3: 8760 points
 ```
 
+- Retention description:
+  - Stores point/1m for one day
+  - Stores point/5m for one week
+  - Stores point/1h for one year
 - Each archive filled up simultaneously
 - Aggregation on the fly during writing
 - `xFilesFactor` controls if points from archive(N) should be aggregated into archive(N+1)
@@ -61,6 +65,10 @@ Completely another principle of data storing.
 
 - Retention scheme looks slightly different:  
 `retention: 0:60,1d:5m,1w:1h,1y:1d`
+  - Stores point/minute, if the age of point is at least 0sec
+  - Stores point/5min, if the age of point is at least one day
+  - Stores point/1h, if the age of point is at least one week
+  - GraphiteMergeTree doesn't drop metrics after some particular age, so after one year we store it with the minimum possible resolution point/day
 - Retention and aggregation policies are applied only when point becomes older than X (1d,1w,1y)
 - There is no such thing as `archive`, each point is stored only once
 - No `xFilesFactor` entity: each point will be aggregated
