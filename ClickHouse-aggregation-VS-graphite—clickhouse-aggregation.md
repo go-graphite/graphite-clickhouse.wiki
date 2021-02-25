@@ -74,7 +74,7 @@ Completely another principle of data storage.
 - There is no such thing as `archive`, each point is stored only once
 - No `xFilesFactor` entity: each point will be aggregated
 
-### Fetching data: before September 2019
+### Fetching data: before September 2019 (current `internal-aggregation = false` behavior)
 
 ```sql
 SELECT Path, Time, Value, Timestamp
